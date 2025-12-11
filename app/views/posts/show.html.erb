@@ -1,0 +1,57 @@
+
+<h1><%= @post.title %></h1>
+<p><%= simple_format(@post.body) %></p>
+
+<% if @post.tags.any? %>
+  <p>
+    <strong>Tags:</strong>
+    <%= @post.tags.map(&:name).join(", ") %>
+  </p>
+<% end %>
+
+<hr>
+<h2>Comments</h2>
+
+<% @post.comments.order(created_at: :desc).each do |comment| %>
+  <div class="comment">
+    <p><strong><%= comment.author_name %>:</strong></p>
+    <p><%= simple_format(comment.content) %></p>
+
+    <p>
+      <%= link_to "Edit", edit_post_comment_path(@post, comment) %> |
+      <%= link_to "Delete", post_comment_path(@post, comment),
+                  data: { turbo_method: :delete, turbo_confirm: "Delete this comment?" } %>
+    </p>
+    <hr>
+  </div>
+<% end %>
+
+<h3>Add a Comment</h3>
+<%= form_with(model: [@post, @comment], local: true) do |f| %>
+  <% if @comment.errors.any? %>
+    <div class="errors">
+      <h4><%= pluralize(@comment.errors.count, "error") %> prevented saving:</h4>
+      <ul>
+        <% @comment.errors.full_messages.each do |msg| %>
+          <li><%= msg %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :author_name, "Your Name" %><br>
+    <%= f.text_field :author_name %>
+  </div>
+
+  <div>
+    <%= f.label :content, "Comment" %><br>
+    <%= f.text_area :content, rows: 5 %>
+  </div>
+
+  <%= f.submit "Add Comment" %>
+<% end %>
+
+<p>
+  <%= link_to "Back", posts_path %>
+</p>
